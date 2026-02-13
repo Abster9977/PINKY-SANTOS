@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pinky 💖</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#ff9ecf,#ffe6f5);
+    overflow: hidden;
+}
+
+h1 {
+    margin-top: 60px;
+    font-size: 28px;
+    color: #ff007f;
+    padding: 0 15px;
+}
+
+#countdown {
+    font-size: 16px;
+    color: #cc0066;
+}
+
+.buttons {
+    margin-top: 40px;
+}
+
+button {
+    padding: 14px 26px;
+    font-size: 18px;
+    border: none;
+    border-radius: 12px;
+    margin: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#yesBtn {
+    background: #ff007f;
+    color: white;
+}
+
+#noBtn {
+    background: #333;
+    color: white;
+    position: absolute;
+}
+
+.heart {
+    position: fixed;
+    bottom: -20px;
+    animation: float 5s linear infinite;
+    font-size: 20px;
+}
+
+@keyframes float {
+    0% { transform: translateY(0); opacity:1; }
+    100% { transform: translateY(-110vh); opacity:0; }
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Will you be my Valentine, Pinky? 💖</h1>
+<div id="countdown"></div>
+
+<div class="buttons">
+    <button id="yesBtn">Yes ❤️</button>
+    <button id="noBtn">No 😢</button>
+</div>
+
+<canvas id="fireworks"></canvas>
+
+<audio id="music" loop>
+<source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3">
+</audio>
+
+<script>
+let yesBtn = document.getElementById("yesBtn");
+let noBtn = document.getElementById("noBtn");
+let music = document.getElementById("music");
+let size = 18;
+
+// Start music on first tap
+document.body.addEventListener("click", function(){
+    music.play();
+}, { once: true });
+
+// Countdown
+let time = 10;
+let cd = document.getElementById("countdown");
+let timer = setInterval(()=>{
+    cd.innerText = "You have " + time + " seconds to decide ⏳";
+    time--;
+    if(time < 0){
+        clearInterval(timer);
+        cd.innerText = "You still must say YES 😏";
+    }
+},1000);
+
+// Move NO button
+function moveNo(){
+    let x = Math.random() * (window.innerWidth - 100);
+    let y = Math.random() * (window.innerHeight - 60);
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+noBtn.addEventListener("touchstart", moveNo);
+noBtn.addEventListener("mouseover", moveNo);
+
+// YES grows when NO clicked
+noBtn.addEventListener("click", ()=>{
+    size += 10;
+    yesBtn.style.fontSize = size + "px";
+});
+
+// Floating hearts
+function createHeart(){
+    let heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random()*100 + "vw";
+    heart.style.fontSize = (Math.random()*20+15)+"px";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),5000);
+}
+setInterval(createHeart,300);
+
+// Fireworks
+let canvas = document.getElementById("fireworks");
+let ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+function firework(){
+    for(let i=0;i<150;i++){
+        let x = canvas.width/2;
+        let y = canvas.height/2;
+        let angle = Math.random() * 2 * Math.PI;
+        let radius = Math.random() * 250;
+        ctx.beginPath();
+        ctx.arc(x + radius*Math.cos(angle), y + radius*Math.sin(angle), 3, 0, Math.PI*2);
+        ctx.fillStyle = "hsl(" + Math.random()*360 + ",100%,50%)";
+        ctx.fill();
+    }
+}
+
+// YES clicked
+yesBtn.addEventListener("click", ()=>{
+    firework();
+    setTimeout(()=>{
+        document.body.innerHTML = `
+        <h1>YAYYYY 💖 Pinky Said YES!!! 🥰</h1>
+        <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" width="250">
+        <h2>I love youuuuu ❤️</h2>
+        `;
+    },500);
+});
+</script>
+
+</body>
+</html>
